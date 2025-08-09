@@ -1,0 +1,123 @@
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MM SHAH SCHOOL — Grade9 Assessment</title>
+  <style>
+    :root{ --card-bg: rgba(255,255,255,0.95); --accent: #222 }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, Arial, sans-serif}
+    body{
+      background: linear-gradient(120deg,#ff9a9e 0%, #fad0c4 25%, #fbc2eb 50%, #a18cd1 75%, #fbc2eb 100%);
+      background-size: 400% 400%;
+      animation: gradient 15s ease infinite;
+      display:flex;align-items:flex-start;justify-content:center;padding:24px;
+    }
+    @keyframes gradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+
+    .container{max-width:1200px;width:100%;background:var(--card-bg);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,0.12);padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between}
+    h1{margin:0;font-size:1.4rem}
+    .motto{font-size:0.9rem;color:#444}
+
+    .controls{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+    button{background:#2b6cb0;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#4a5568}
+    .table-wrap{margin-top:14px;overflow:auto;max-height:520px;border-radius:8px}
+    table{width:100%;border-collapse:collapse;min-width:900px}
+    th,td{padding:8px;border-bottom:1px solid rgba(0,0,0,0.06);text-align:left}
+    th{background:rgba(0,0,0,0.03);position:sticky;top:0}
+    input[type=number]{width:80px}
+    input[type=text]{width:180px}
+    .small{font-size:0.86rem;color:#333}
+    .center{text-align:center}
+    .note{font-size:0.85rem;color:#666;margin-top:8px}
+    footer{margin-top:10px;font-size:0.85rem;color:#555}
+
+    @media print {
+      body { background: white; }
+      .container { box-shadow: none; background: white; }
+      .controls, footer, .note { display: none; }
+      th { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Grade9 Assessment — MM SHAH SCHOOL</h1>
+        <div class="motto">Motto: <strong>best all round</strong></div>
+      </div>
+      <div class="small">Password: <strong>mmshahschhool</strong></div>
+    </header>
+
+    <div class="controls">
+      <button id="addRowBtn">Add student row</button>
+      <button id="fill350Btn" class="secondary">Auto-populate 350 students</button>
+      <button id="calcBtn">Calculate totals</button>
+      <button id="exportCsv" class="secondary">Export CSV</button>
+      <button id="printBtn">Print list</button>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <label class="small">Search: <input id="search" type="text" placeholder="name or #"/></label>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table id="marksTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student name</th>
+            <th>English</th>
+            <th>Kiswahili</th>
+            <th>Mathematics</th>
+            <th>Science</th>
+            <th>Social Studies</th>
+            <th>CRE/IRE</th>
+            <th>Computer Studies</th>
+            <th>Agriculture</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div class="note">Enter marks and click "Calculate totals". Use password to reveal rankings.</div>
+
+    <footer>
+      <button id="showRankBtn">Show rankings</button>
+      <div id="rankInfo" class="small"></div>
+    </footer>
+  </div>
+
+  <script>
+    const SUBJECTS = ['English','Kiswahili','Mathematics','Science','Social Studies','CRE/IRE','Computer Studies','Agriculture'];
+    const tbody = document.querySelector('#marksTable tbody');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const fill350Btn = document.getElementById('fill350Btn');
+    const calcBtn = document.getElementById('calcBtn');
+    const exportCsv = document.getElementById('exportCsv');
+    const showRankBtn = document.getElementById('showRankBtn');
+    const searchInput = document.getElementById('search');
+    const printBtn = document.getElementById('printBtn');
+
+    function createRow(index, name=''){
+      const tr = document.createElement('tr');
+      tr.dataset.index = index;
+      tr.innerHTML = `<td class="center">${index}</td><td><input type="text" class="stuName" value="${name}" placeholder="Student name"/></td>${SUBJECTS.map(()=>`<td><input type="number" min="0" max="100" class="mark" /></td>`).join('')}<td class="total center">0</td>`;
+      return tr;
+    }
+    function addRow(name=''){ const idx = tbody.children.length + 1; tbody.appendChild(createRow(idx, name)); }
+    addRowBtn.addEventListener('click', ()=> addRow());
+    fill350Btn.addEventListener('click', ()=>{ if(!confirm('Create 350 demo students?')) return; tbody.innerHTML = ''; for(let i=1;i<=350;i++){ addRow('Student ' + i); } });
+    calcBtn.addEventListener('click', ()=>{ Array.from(tbody.querySelectorAll('tr')).forEach(r=>{ const marks = Array.from(r.querySelectorAll('input.mark')).map(i=>parseFloat(i.value)||0); const total = marks.reduce((a,b)=>a+b,0); r.querySelector('.total').textContent = total.toFixed(2); }); });
+    function collectAll(){ return Array.from(tbody.querySelectorAll('tr')).map(r=>({ index:parseInt(r.dataset.index), name:r.querySelector('.stuName').value||('Student '+r.dataset.index), marks:Array.from(r.querySelectorAll('input.mark')).map(i=>parseFloat(i.value)||0), total:parseFloat(r.querySelector('.total').textContent)||0, row:r })); }
+    showRankBtn.addEventListener('click', ()=>{ const pw = prompt('Enter password'); if(pw !== 'mmshahschhool'){ alert('Incorrect password.'); return; } calcBtn.click(); const all = collectAll().sort((a,b)=>b.total-a.total); let rank=0,last=null; all.forEach((s,i)=>{ if(last===null||s.total<last){ rank=i+1; } last=s.total; s.rank=rank; }); tbody.innerHTML=''; all.forEach(s=>{ const r=document.createElement('tr'); r.innerHTML = `<td class="center">${s.rank}</td><td><input type="text" class="stuName" value="${s.name}"/></td>${s.marks.map(m=>`<td><input type="number" min="0" max="100" class="mark" value="${m}" /></td>`).join('')}<td class="total center">${s.total.toFixed(2)}</td>`; tbody.appendChild(r); }); document.getElementById('rankInfo').textContent=`Rankings from No.1 to No.${all.length}`; });
+    exportCsv.addEventListener('click', ()=>{ const all = collectAll(); const header = ['Rank/No','Name', ...SUBJECTS, 'Total']; const rows = all.map((s,i)=>[i+1, s.name, ...s.marks.map(m=>m.toString()), s.total.toFixed(2)]); const csv = [header, ...rows].map(r=>r.map(c=>`"${(''+c).replace(/"/g,'""')}"`).join(',')).join('\n'); const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'grade9_marks_export.csv'; a.click(); URL.revokeObjectURL(url); });
+    searchInput.addEventListener('input', ()=>{ const q = searchInput.value.trim().toLowerCase(); Array.from(tbody.querySelectorAll('tr')).forEach(tr=>{ const name = (tr.querySelector('.stuName')?.value||'').toLowerCase(); const no = (tr.querySelector('td')?.textContent||'').toLowerCase(); tr.style.display = (!q || name.includes(q) || no.includes(q))? '' : 'none'; }); });
+    printBtn.addEventListener('click', ()=>{ window.print(); });
+    for(let i=0;i<10;i++) addRow();
+  </script>
+</body>
+</html>
